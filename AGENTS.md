@@ -25,7 +25,7 @@ Module and file names are provisional; confirm or adjust them with the user duri
 | `src/game/Game.js` | Own one round's state and expose operations for submitting a guess. |
 | `src/game/GuessEvaluator.js` | Compare a guess with the secret word and return per-letter feedback. |
 | `src/game/WordProvider.js` | Supply a randomly selected secret word from the existing word list. |
-| `src/game/wordList.js` | Export the word list as an ES module for the shared game code. |
+| `src/game/WordList.js` | Export the word list as an ES module for the shared game code. |
 | `src/web/server.js` | Serve the browser app locally using Node.js. |
 | `src/web/public/index.html` | Browser UI document, based on the existing `wordle.html`. |
 | `src/web/public/main.js` | Connect browser input and feedback display to the shared game module. |

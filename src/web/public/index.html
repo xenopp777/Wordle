@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wordle Clone</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/main.js"></script>
+</head>
+<body>
+    <main>
+        <h1>Wordle Clone</h1>
+        <p>Guess the six-letter word in seven tries.</p>
+
+        <form id="guessForm" novalidate>
+            <fieldset class="letter-inputs" aria-describedby="message remaining">
+                <legend class="visually-hidden">Your six-letter guess</legend>
+                <input class="letter-input" name="letter1" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 1 of 6">
+                <input class="letter-input" name="letter2" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 2 of 6">
+                <input class="letter-input" name="letter3" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 3 of 6">
+                <input class="letter-input" name="letter4" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 4 of 6">
+                <input class="letter-input" name="letter5" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 5 of 6">
+                <input class="letter-input" name="letter6" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 6 of 6">
+            </fieldset>
+            <button type="submit">Guess</button>
+        </form>
+
+        <p id="message" role="status" aria-live="polite">Enter a six-letter guess.</p>
+        <p id="remaining" aria-live="polite"></p>
+        <ol id="output" class="guess-history" aria-label="Guess history"></ol>
+    </main>
+</body>
+</html>

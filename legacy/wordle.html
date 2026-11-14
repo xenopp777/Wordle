@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!--Zoie D CS133JS-->
+    <title>Wordle Clone</title>
+    <style>
+        body { font-family: Arial; text-align: center; }
+        .guess { margin: 5px; }
+        .correct { color: #00c659; }
+        .present { color: #ff5e00; }
+        .wrong { color: #696969; }
+    </style>
+    <script src="wordList.js"></script>
+    <script src="wordle.js"></script>
+</head>
+<body>
+    <h1>Wordle Clone</h1>
+
+    <input type="text" id="guessInput" maxlength="6">
+    <button onclick="submitGuess()">Guess</button>
+
+    <p id="message"></p>
+    <div id="output"></div>
+</body>
+</html>

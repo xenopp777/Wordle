@@ -1,0 +1,1 @@
+This folder contains the original Wordle files used as the base for expanding the project.
