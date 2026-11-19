@@ -1,3 +1,5 @@
+// Edited by Zoie D with help from VS Copilot - 11/18/26 - CS212
+
 import { WORD_LIST } from "./WordList.js";
 
 const WORD_PATTERN = /^[a-z]{6}$/i;

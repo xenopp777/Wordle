@@ -1,3 +1,5 @@
+// Edited by Zoie D with help from VS Copilot - 11/18/26 - CS212
+
 import { createInterface } from "node:readline";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

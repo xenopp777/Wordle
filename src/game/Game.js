@@ -1,3 +1,5 @@
+// Edited by Zoie D with help from VS Copilot - 11/18/26 - CS212
+
 import { GuessEvaluator } from "./GuessEvaluator.js";
 import { WordProvider } from "./WordProvider.js";
 

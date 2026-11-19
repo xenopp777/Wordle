@@ -1,3 +1,5 @@
+// Edited by Zoie D with help from VS Copilot - 11/18/26 - CS212
+
 const WORD_LENGTH = 6;
 const LETTER_PATTERN = /^[a-z]{6}$/i;
 

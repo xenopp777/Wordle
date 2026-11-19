@@ -1,3 +1,5 @@
+<!-- Edited by Zoie D with help from VS Copilot - 11/18/26 - CS212 -->
+
 # Wordle Clone Implementation Plan
 
 This document is the roadmap for implementing the game. It is for future reference; no implementation work is authorized by this plan alone. Work through the phases with the user, one step at a time.

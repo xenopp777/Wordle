@@ -1,3 +1,5 @@
+// Edited by Zoie D with help from VS Copilot - 11/18/26 - CS212
+
 import { Game } from "/game/Game.js";
 
 let game = new Game();
