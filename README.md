@@ -15,14 +15,17 @@
 
 ## Development
 
-Requires Node.js. The project uses ECMAScript modules and Node's built-in test runner.
+Requires Node.js and Python 3.10+. Install the Python dependencies with `python -m pip install -e .` or `python -m pip install -r requirements.txt`. The project uses ECMAScript modules and Node's built-in test runner.
 
 - Run tests with `npm test`.
+- Run Python helper tests with `npm run test:python`.
 - Start the browser UI with `npm run web`.
 - Start the console UI with `npm run cli`.
 
 The browser UI is available at `http://127.0.0.1:3000` after starting the web server. Run `npm run cli` to start a console game; enter six letters per guess, enter `X` and press Enter to exit, or press Ctrl+C.
 The CLI shows each guess above its markers: `O` means correct position, `-` means elsewhere in the word, and `X` means not present.
+
+The browser's **risk** button and the CLI's `RISK` command ask OpenRouter's `baidu/ernie-5.5-flash-preview:free` model for a guess. Each accepted AI guess uses one normal try. Each API attempt has a 20-second timeout, with at most one retry; free-model provider load can still affect response time. The app starts one Python helper worker and reuses it for later requests; the worker closes when the app exits. The Python helper reads `OPR_KEY` from the project-root `.env` file. Alternatively, set `OPENROUTER_API_KEY` in the server or CLI environment; for PowerShell, use `$env:OPENROUTER_API_KEY = "your-key"`. The key is read by the Python helper and is never sent to the browser.
 
 ---
 

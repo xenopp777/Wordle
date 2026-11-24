@@ -1,0 +1,17 @@
+# Edited by Zoie D with help from VS Copilot - 11/23/26 - CS212
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wordle-ai-helper"
+version = "0.1.0"
+description = "OpenRouter-backed AI guess helper for the Wordle Clone"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.0.0,<4.0.0",
+]
+
+[tool.setuptools]
+packages = []

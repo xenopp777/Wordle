@@ -4,6 +4,7 @@ import { createInterface } from "node:readline";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Game } from "../game/Game.js";
+import { GuessAssistant } from "../game/GuessAssistant.js";
 
 const FEEDBACK_MARKERS = {
     correct: "O",
@@ -22,7 +23,8 @@ function formatFeedback(result) {
 export async function runCli({
     input = process.stdin,
     output = process.stdout,
-    game = new Game()
+    game = new Game(),
+    guessAssistant = new GuessAssistant()
 } = {}) {
     const readline = createInterface({
         input,
@@ -31,6 +33,7 @@ export async function runCli({
     });
     let interrupted = false;
     let exited = false;
+    const history = [];
     const write = (text) => output.write(text);
 
     readline.on("SIGINT", () => {
@@ -42,6 +45,7 @@ export async function runCli({
     write("Wordle Clone\n");
     write(`Guess a six-letter word using A-Z. You have ${game.maxGuesses} guesses.\n`);
     write("Exit command: enter X and press Enter.\n");
+    write("AI helper: enter RISK to request a guess (uses one try).\n");
     write("Key: O = correct position; - = elsewhere in the word; X = not present.\n");
     write("Guess: ");
 
@@ -53,13 +57,33 @@ export async function runCli({
                 break;
             }
 
-            const result = game.submitGuess(guess);
+            let submittedGuess = guess;
+            if (guess.trim().toLowerCase() === "risk") {
+                try {
+                    write("Requesting an AI guess...\n");
+                    submittedGuess = await guessAssistant.getGuess({
+                        status: game.status,
+                        guessesRemaining: game.guessesRemaining,
+                        history
+                    });
+                    write(`AI guessed ${submittedGuess.toUpperCase()}.\n`);
+                } catch (error) {
+                    write(`AI helper failed: ${error.message}\n`);
+                    write("Guess: ");
+                    continue;
+                }
+            }
+
+            const result = game.submitGuess(submittedGuess);
             if (!result.accepted) {
-                write("Enter exactly six letters (A-Z).\n");
+                write(result.error === "game-over"
+                    ? "This round is already over.\n"
+                    : "Enter exactly six letters (A-Z).\n");
                 write("Guess: ");
                 continue;
             }
 
+            history.push({ guess: result.guess, feedback: result.feedback });
             write(`${formatFeedback(result)}\n`);
             const guessWord = result.guessesRemaining === 1 ? "guess" : "guesses";
             write(`${result.guessesRemaining} ${guessWord} remaining.\n`);
@@ -77,6 +101,9 @@ export async function runCli({
         }
     } finally {
         readline.close();
+        if (typeof guessAssistant.close === "function") {
+            await guessAssistant.close();
+        }
     }
 
     if (!interrupted && !exited && game.status === "playing") {
@@ -86,7 +113,11 @@ export async function runCli({
 
 const currentFile = fileURLToPath(import.meta.url);
 if (process.argv[1] && path.resolve(process.argv[1]) === currentFile) {
-    runCli().catch((error) => {
+    const guessAssistant = new GuessAssistant();
+    guessAssistant.warmup().catch((error) => {
+        console.error("AI helper startup failed:", error);
+    });
+    runCli({ guessAssistant }).catch((error) => {
         console.error("Wordle CLI failed:", error);
         process.exitCode = 1;
     });

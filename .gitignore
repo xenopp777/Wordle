@@ -1,0 +1,26 @@
+# Edited by Zoie D with help from VS Copilot - 11/23/26 - CS212
+
+# Dependencies
+node_modules/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Generated output and coverage
+dist/
+build/
+coverage/
+
+# Editor and operating system files
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

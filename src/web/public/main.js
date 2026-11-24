@@ -6,17 +6,24 @@ let game = new Game();
 const form = document.querySelector("#guessForm");
 const inputs = Array.from(form.querySelectorAll(".letter-input"));
 const submitButton = form.querySelector("button");
+const aiGuessButton = document.querySelector("#aiGuessButton");
 const message = document.querySelector("#message");
 const remaining = document.querySelector("#remaining");
 const output = document.querySelector("#output");
+let guessHistory = [];
+let aiRequestInProgress = false;
+let nextGuessIsFromAI = false;
 
 function startNewGame() {
     game = new Game();
+    guessHistory = [];
+    nextGuessIsFromAI = false;
     inputs.forEach((input) => {
         input.value = "";
         input.disabled = false;
     });
     submitButton.disabled = false;
+    aiGuessButton.disabled = false;
     output.replaceChildren();
     message.textContent = "Enter a six-letter guess.";
     remaining.textContent = `${game.guessesRemaining} guesses remaining.`;
@@ -39,7 +46,6 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     startNewGame();
 });
-
 const feedbackLabels = {
     correct: "correct position",
     present: "in the word, different position",
@@ -107,6 +113,11 @@ function renderGuess(result) {
 
 // Submits input to the shared game model and reflects its result in the page.
 form.addEventListener("submit", (event) => {
+    if (aiRequestInProgress) {
+        event.preventDefault();
+        return;
+    }
+
     event.preventDefault();
 
     const guess = inputs.map((input) => input.value).join("");
@@ -130,15 +141,64 @@ form.addEventListener("submit", (event) => {
     } else if (result.status === "lost") {
         message.textContent = `Game over! The word was ${result.secretWord.toUpperCase()}. Press any key to start a new game.`;
     } else {
-        message.textContent = "Guess recorded.";
+        message.textContent = nextGuessIsFromAI ? "AI guess recorded." : "Guess recorded.";
     }
+    nextGuessIsFromAI = false;
+    guessHistory.push({ guess: result.guess, feedback: result.feedback });
 
     if (result.status !== "playing") {
         inputs.forEach((input) => {
             input.disabled = true;
         });
         submitButton.disabled = true;
+        aiGuessButton.disabled = true;
     } else {
         inputs[0].focus();
+    }
+});
+
+aiGuessButton.addEventListener("click", async () => {
+    aiRequestInProgress = true;
+    aiGuessButton.disabled = true;
+    submitButton.disabled = true;
+    inputs.forEach((input) => {
+        input.disabled = true;
+    });
+    message.textContent = "Asking the AI helper for a guess...";
+
+    try {
+        const response = await fetch("/api/guess", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                status: game.status,
+                guessesRemaining: game.guessesRemaining,
+                history: guessHistory
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || "The AI helper request failed.");
+        }
+        if (!/^[a-z]{6}$/i.test(result.guess)) {
+            throw new Error("The AI helper returned an invalid guess.");
+        }
+
+        result.guess.split("").forEach((letter, index) => {
+            inputs[index].value = letter;
+        });
+        nextGuessIsFromAI = true;
+        aiRequestInProgress = false;
+        form.requestSubmit(submitButton);
+    } catch (error) {
+        message.textContent = `AI helper failed: ${error.message}`;
+    } finally {
+        aiRequestInProgress = false;
+        const roundIsPlaying = game.status === "playing";
+        inputs.forEach((input) => {
+            input.disabled = !roundIsPlaying;
+        });
+        submitButton.disabled = !roundIsPlaying;
+        aiGuessButton.disabled = !roundIsPlaying;
     }
 });

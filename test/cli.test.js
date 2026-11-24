@@ -7,7 +7,7 @@ import { Game } from "../src/game/Game.js";
 import { WordProvider } from "../src/game/WordProvider.js";
 import { runCli } from "../src/cli/main.js";
 
-async function runWithInput(secretWord, guesses, maxGuesses = 7) {
+async function runWithInput(secretWord, guesses, maxGuesses = 7, guessAssistant) {
     const input = Readable.from([guesses]);
     let outputText = "";
     const output = new Writable({
@@ -21,7 +21,7 @@ async function runWithInput(secretWord, guesses, maxGuesses = 7) {
         maxGuesses
     });
 
-    await runCli({ input, output, game });
+    await runCli({ input, output, game, guessAssistant });
     return { outputText, game };
 }
 
@@ -61,4 +61,45 @@ test("exits on X without consuming a guess", async () => {
     assert.doesNotMatch(outputText, /Input ended before the round was complete\./);
     assert.equal(game.guessesUsed, 0);
     assert.equal(game.status, "playing");
+});
+
+test("uses RISK feedback and submits the AI guess as one ordinary try", async () => {
+    let requestedRound;
+    const { outputText, game } = await runWithInput(
+        "planet",
+        "silver\nrisk\n",
+        7,
+        {
+            async getGuess(round) {
+                requestedRound = round;
+                return "planet";
+            }
+        }
+    );
+
+    assert.equal(requestedRound.status, "playing");
+    assert.equal(requestedRound.guessesRemaining, 6);
+    assert.deepEqual(requestedRound.history[0].guess, "silver");
+    assert.match(outputText, /Requesting an AI guess\.\.\./);
+    assert.match(outputText, /AI guessed PLANET\./);
+    assert.match(outputText, /You win!/);
+    assert.equal(game.guessesUsed, 2);
+    assert.equal(game.status, "won");
+});
+
+test("does not spend a guess when the AI helper fails", async () => {
+    const { outputText, game } = await runWithInput(
+        "planet",
+        "risk\nplanet\n",
+        7,
+        {
+            async getGuess() {
+                throw new Error("OpenRouter is unavailable.");
+            }
+        }
+    );
+
+    assert.match(outputText, /AI helper failed: OpenRouter is unavailable\./);
+    assert.equal(game.guessesUsed, 1);
+    assert.equal(game.status, "won");
 });

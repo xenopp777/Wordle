@@ -16,7 +16,7 @@ This document is the roadmap for implementing the game. It is for future referen
 
 Use native Node.js ECMAScript modules for the shared game code. The browser UI and console UI should each be adapters around the same game model rather than separate implementations of game rules.
 
-The browser should load the UI as JavaScript modules from a local HTTP server; browsers commonly restrict module loading from `file://` URLs. Prefer Node.js built-ins for the server and console unless implementation needs justify a dependency.
+The browser should load the UI as JavaScript modules from a local HTTP server; browsers commonly restrict module loading from `file://` URLs. The AI helper will use an OpenRouter-hosted LLM. Keep OpenRouter credentials on the server side: the browser should request a helper guess from the local server, while the CLI can call the shared server-side helper directly. Prefer Node.js built-ins for the server and console unless implementation needs justify a dependency.
 
 ## Proposed modules and classes
 
@@ -28,11 +28,12 @@ Module and file names are provisional; confirm or adjust them with the user duri
 | `src/game/GuessEvaluator.js` | Compare a guess with the secret word and return per-letter feedback. |
 | `src/game/WordProvider.js` | Supply a randomly selected secret word from the existing word list. |
 | `src/game/WordList.js` | Export the word list as an ES module for the shared game code. |
-| `src/web/server.js` | Serve the browser app locally using Node.js. |
+| `src/game/GuessAssistant.js` | Ask a configured OpenRouter model for one six-letter guess based on the current round, then validate the response before it reaches the game. |
+| `src/web/server.js` | Serve the browser app and handle its server-side OpenRouter helper requests. |
 | `src/web/public/index.html` | Browser UI document, based on the existing `wordle.html`. |
 | `src/web/public/main.js` | Connect browser input and feedback display to the shared game module. |
 | `src/cli/main.js` | Start a console game, prompt for guesses, and print feedback and game status. |
-| `test/` | Focused tests for the game model, validation, evaluator, and word provider behavior. |
+| `test/` | Focused tests for game rules, validation, evaluator, word provider, and AI helper behavior. |
 
 ### Core classes
 
@@ -48,6 +49,7 @@ The web and console interfaces are presentation layers, not game-logic classes. 
 
 - Review the existing files and rules, then confirm the duplicate-letter feedback behavior and whether guesses must be in the supplied word list or only be six alphabetic letters.
 - Confirm Node.js version and how the project should be started.
+- Confirm which OpenRouter model to use and how its API key and model configuration will be provided securely at runtime.
 - Establish the module format, minimal package scripts, and test runner if the existing environment does not already provide them.
 
 **Exit criteria:** implementation decisions are agreed, and the project has a documented way to run tests and launch each UI.
@@ -77,9 +79,20 @@ The web and console interfaces are presentation layers, not game-logic classes. 
 
 **Exit criteria:** a complete console round works and follows the same behavior as the browser UI.
 
-### Phase 5 — Verify both interfaces and document usage
+### Phase 5 — Add the AI guess helper
+
+- Implement `GuessAssistant` to send the current round's relevant guess history and feedback to the agreed OpenRouter model. Its internal prompt should request exactly one six-letter guess; the player activates it only with the web button or CLI `risk` command.
+- Keep the OpenRouter API key out of browser code and responses. The web button should call the local server, which makes the OpenRouter request; the CLI should use the same server-side helper logic.
+- Validate the model response against the game's existing guess rules before submitting it. Handle malformed responses and OpenRouter errors explicitly; only a valid guess submitted through the normal `Game` path consumes one try.
+- Display the accepted guess and its ordinary feedback. The model's guess may or may not help the player; this is not a free hint or extra turn.
+- Add focused tests for response validation, successful submission consuming exactly one try, unavailable actions when the round has ended or no tries remain, and model/API failures not silently becoming successful guesses. Mock the OpenRouter request so tests are deterministic and need no API key.
+
+**Exit criteria:** both interfaces can request a guess from the configured OpenRouter model, credentials remain server-side, invalid or failed responses are surfaced, and an accepted guess is accounted for exactly like a player's guess.
+
+### Phase 6 — Verify both interfaces and document usage
 
 - Run the focused automated tests and manually exercise one win, one loss, invalid input, and duplicate-letter cases in each UI.
+- Manually verify the helper button and CLI `risk` command each request an LLM guess, consume one try only for a valid submitted guess, and display ordinary guess feedback.
 - Verify both interfaces use the same rules and that neither permits extra guesses after a round ends.
 - Document commands to run the browser app, console app, and tests.
 
